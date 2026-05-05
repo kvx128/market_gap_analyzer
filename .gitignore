@@ -1,0 +1,56 @@
+# ===========================================
+# Aura — Root .gitignore
+# Covers: frontend (Next.js) + backend (Node/Express/TypeScript)
+# ===========================================
+
+# ── Dependencies ────────────────────────────
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# ── Environment Variables ───────────────────
+# Never commit secrets
+.env
+.env.*
+!.env.example
+
+# ── Next.js (frontend) ──────────────────────
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel
+frontend/next-env.d.ts
+frontend/coverage/
+
+# ── TypeScript build artifacts ──────────────
+*.tsbuildinfo
+backend/dist/
+
+# ── Logs ────────────────────────────────────
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+
+# ── OS / Editor ─────────────────────────────
+.DS_Store
+Thumbs.db
+*.pem
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Backend Cache ────────────────────────────
+# Firecrawl MD5 scrape cache (local dev only)
+backend/cache/
+backend/.cache/
+
+# ── Misc ─────────────────────────────────────
+.turbo/
