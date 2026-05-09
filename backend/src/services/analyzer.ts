@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import axios from "axios";
 import dotenv from "dotenv";
 import { ScrapedMarketData } from "./scraper";
 import crypto from "crypto";
@@ -6,8 +6,6 @@ import fs from "fs";
 import path from "path";
 
 dotenv.config();
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 // ---------------------------------------------------------------------------
 // Simple analysis cache — keyed by MD5(url), stores Gemini's raw JSON response
@@ -247,13 +245,15 @@ export async function analyzeMarketData(
     return hydrateFromRaw(cached, sourceUrl, scrapedImageUrl);
   }
 
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash",
-    systemInstruction: `You are a luxury brand strategist and Amazon market intelligence expert.
+  const projectId = process.env.VERTEX_PROJECT_ID || "366509876542";
+  const region = process.env.VERTEX_REGION || "us-central1";
+  const modelName = "gemini-2.5-flash";
+  const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/${modelName}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+
+  const systemInstruction = `You are a luxury brand strategist and Amazon market intelligence expert.
 Analyze scraped product data and identify aesthetic gaps. Return ONLY valid JSON — no markdown fences, no explanation.
 CRITICAL: You return a reviewMultiplier (integer) so that code can calculate revenue accurately.
-CRITICAL: You generate a detailed imageGenerationPrompt for the image generation model.`,
-  });
+CRITICAL: You generate a detailed imageGenerationPrompt for the image generation model.`;
 
   const prompt = `Analyze the following Amazon product data. Source URL: ${sourceUrl || "unknown"}
 
@@ -319,12 +319,13 @@ Rules:
 `;
 
   try {
-    const result = await model.generateContent({
+    const result = await axios.post(url, {
+      systemInstruction: { parts: [{ text: systemInstruction }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { responseMimeType: "application/json" },
     });
 
-    const responseText = result.response.text();
+    const responseText = result.data.candidates[0].content.parts[0].text;
     console.log(`[Analyzer] Gemini analysis complete.`);
     const raw = JSON.parse(responseText) as RawAnalysis;
 

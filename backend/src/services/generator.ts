@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import axios from "axios";
 import https from "https";
 import http from "http";
 import dotenv from "dotenv";
@@ -103,8 +103,9 @@ export async function generateLuxuryRender(input: GeneratorInput): Promise<strin
   const { productTitle, imageGenerationPrompt, originalImageUrl } = input;
 
   try {
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: IMAGE_GEN_MODEL });
+    const projectId = process.env.VERTEX_PROJECT_ID || "366509876542";
+    const region = process.env.VERTEX_REGION || "us-central1";
+    const url = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/google/models/${IMAGE_GEN_MODEL}:generateContent?key=${process.env.GEMINI_API_KEY}`;
 
     console.log(`[Generator] Model: ${IMAGE_GEN_MODEL}`);
     console.log(`[Generator] Product: "${productTitle.slice(0, 60)}"`);
@@ -153,12 +154,13 @@ STRICT CONSTRAINTS:
     }
 
     console.log(`[Generator] Calling ${IMAGE_GEN_MODEL} for image generation...`);
-    const result = await (model.generateContent as any)({
+    
+    const result = await axios.post(url, {
       contents: [{ role: "user", parts }],
-      generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+      generationConfig: { responseModalities: ["IMAGE"] },
     });
 
-    const candidates = result.response?.candidates;
+    const candidates = result.data.candidates;
     if (!candidates?.length) {
       console.warn("[Generator] No candidates returned from image model.");
       return null;
