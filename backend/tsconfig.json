@@ -14,6 +14,7 @@
     // Recommended Options
     "strict": true,
     "verbatimModuleSyntax": false,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["jest", "node"]
   }
 }
