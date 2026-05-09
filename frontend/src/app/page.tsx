@@ -74,6 +74,7 @@ export default function Home() {
         revenueOpportunityReason: data.revenueOpportunityReason || "",
         competitorKillStrategy: data.competitorKillStrategy || "Data unavailable",
         luxuryTagline: data.luxuryTagline || "Luxury. Redefined.",
+        instagramCaption: data.instagramCaption || "",
         brandingGaps: Array.isArray(data.brandingGaps) ? data.brandingGaps : [],
         transformationReasoning: data.transformationReasoning || "",
       });
