@@ -46,8 +46,8 @@ Aura is built as two decoupled services communicating over a local REST API:
 │                                                              │
 │   ┌──────────┐    ┌──────────────┐    ┌──────────────────┐  │
 │   │ Scraper  │───▶│   Analyzer   │───▶│    Generator     │  │
-│   │Firecrawl │    │ Gemini Flash │    │  loremflickr.com │  │
-│   │MD5 Cache │    │  JSON Mode   │    │ Category-Aware   │  │
+│   │Firecrawl │    │ Vertex REST  │    │  Vertex Image    │  │
+│   │MD5 Cache │    │ (Flash 2.5)  │    │ (Flash-Image)    │  │
 │   └──────────┘    └──────────────┘    └──────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -66,9 +66,9 @@ Aura is built as two decoupled services communicating over a local REST API:
 
 | Service | File | Responsibility |
 |---|---|---|
-| Scraper | `src/services/scraper.ts` | Firecrawl integration with MD5 caching |
-| Analyzer | `src/services/analyzer.ts` | Gemini reasoning + JSON extraction |
-| Generator | `src/services/generator.ts` | Category-aware image URL generation |
+| Scraper | `src/services/scraper.ts` | Firecrawl integration with MD5 caching & high-res image cleaning |
+| Analyzer | `src/services/analyzer.ts` | Vertex AI (Gemini 2.5 Flash) reasoning + JSON extraction |
+| Generator | `src/services/generator.ts` | Vertex AI (Gemini 2.5 Flash Image) identity-preserving re-photography |
 | API Route | `src/index.ts` | Orchestration, Demo Mode, response shaping |
 
 ---
@@ -111,61 +111,32 @@ This is critical for development iteration and for demo runs where the same URL 
 ### Step 3 — Reasoning: Revenue-to-Aesthetic Gap Analysis
 
 **File:** `src/services/analyzer.ts`  
-**Model:** `gemini-2.5-flash` (JSON output mode)
+**Model:** `gemini-2.5-flash` (Vertex AI REST API)
 
-The scraped markdown (truncated to 50,000 characters) is passed to Gemini with a structured system instruction:
+The scraped markdown is passed to Gemini via direct Axios REST calls to bypass SDK limitations.
 
-> *"You are a luxury brand strategist. Identify the product with the highest revenue but the most generic, cluttered, or low-end photography. Estimate monthly revenue (1 review = 75 monthly sales)."*
+**Proprietary Revenue Heuristic:**
+Unlike standard agents, Aura does not ask the LLM to perform math. Instead:
+1. Gemini returns a `reviewMultiplier` (default 65) based on the product category's velocity.
+2. The Node.js backend calculates: `Monthly Revenue = reviewCount × reviewMultiplier × priceValue`.
+3. This ensures 100% mathematical accuracy while leveraging LLM market intuition.
 
-Gemini returns a strictly typed JSON response containing:
-
-```json
-{
-  "targetProduct": { "title", "price", "estRevenue", "imageUrl", "aestheticScore" },
-  "topList": [ ...up to 10 competitor products ],
-  "revenueOpportunity": "Est. +32% Revenue Lift",
-  "competitorKillStrategy": "One-sentence tactical advice targeting competitor weakness",
-  "luxuryTagline": "Modern Elegance. Reimagined."
-}
-```
-
-The `responseMimeType: "application/json"` flag is set in `generationConfig` to enforce structured output and eliminate markdown wrapping.
+**Prompt Engineering for Visuals:**
+Gemini Flash crafts a detailed `imageGenerationPrompt` that describes the product category, materials, and luxury lighting setup. This prompt is then used by the Generator.
 
 ---
 
-### Step 4 — Generation: Category-Aware Image Rendering
+### Step 4 — Generation: Identity-Preserving Luxury Rendering
 
 **File:** `src/services/generator.ts`
+**Model:** `gemini-2.5-flash-image` (Image-to-Image Modality)
 
-Rather than relying on an unstable image generation model endpoint, the generator uses an intelligent **category extraction pipeline** combined with `loremflickr.com` for reliable, relevant imagery.
+Aura employs a multi-stage visual pipeline to ensure product fidelity:
 
-**The Watch Problem (Product Hallucination):**
-
-The original implementation used a static Unsplash watch image as a fallback — meaning every product, regardless of category, was represented by a watch. This undermined the entire transformation narrative.
-
-**The Fix — `extractCategory()`:**
-
-```typescript
-const categories: [RegExp, string][] = [
-  [/polo/i, "polo shirt"],
-  [/t[-\s]?shirt/i, "t-shirt"],
-  [/jacket|blazer/i, "jacket"],
-  [/kurta/i, "kurta"],
-  // ...14 total categories
-];
-```
-
-The function maps product titles to short category keywords, which are then passed to `loremflickr.com`:
-
-```
-"Allen Solly Men's Polo T-Shirt | Comfortable Rich Cotton..."
-        ↓ extractCategory()
-"polo shirt"
-        ↓
-https://loremflickr.com/800/800/polo%20shirt%20luxury%20minimalist
-```
-
-This ensures the "After" image is always contextually relevant to the actual product being analyzed.
+1. **High-Res Source Cleaning**: The Scraper strips Amazon's `._SX..._` modifiers from image URLs to retrieve the original master photography as a structural anchor.
+2. **Vertex Image Modality**: The backend fetches the source image and passes it as a Base64 `inlineData` part to Vertex AI, alongside the tactical prompt from Step 3.
+3. **Re-Photography Logic**: The model is instructed to keep the product geometry identical while "re-shooting" the scene in a premium studio setting (3-point lighting, clean textures, no distracting props).
+4. **Graceful Degradation**: If image generation fails or quotas are exceeded, the system falls back to category-aware text-to-image generation or returns a safe null to prevent pipeline crashes.
 
 ---
 
@@ -195,7 +166,10 @@ The premium intelligence layer — three widgets in one section:
 ```env
 # backend/.env
 FIRECRAWL_API_KEY=your_firecrawl_key
-GEMINI_API_KEY=your_gemini_key
+GEMINI_API_KEY=your_vertex_api_key
+VERTEX_PROJECT_ID=366509876542
+VERTEX_REGION=us-central1
+PORT=5000
 ```
 
 Both servers run concurrently:

@@ -23,11 +23,14 @@ Aura transforms the complex process of brand strategy and product photography in
 ### 📊 Quantifiable Market Intelligence
 Stop guessing. Aura provides a detailed competitor table including:
 *   **Live Ratings & Reviews**: Real-time social proof metrics.
-*   **Estimated Revenue**: Quantifiable data to justify a branding pivot.
+*   **Dynamic Revenue Calculation**: Code-driven estimates using a proprietary `reviewMultiplier` (default 65-75) passed from Gemini Flash.
 *   **Aesthetic Scoring**: A relative 1–10 ranking of visual quality vs. market performance.
 
 ### 🖼️ Identity-Preserving Luxury Rendering
-Powered by Gemini 2.0 Flash, Aura's rendering engine doesn't just generate a random image. It takes your *actual* product photo and "re-shoots" it in a premium, minimalist studio setting. The product geometry remains identical; the perceived value skyrockets.
+Powered by Vertex AI (Gemini 2.5 Flash Image), Aura's rendering engine doesn't just generate a random image. It performs a high-fidelity "Identity-Preserving" re-photography:
+*   **High-Res Anchoring**: Automatically strips Amazon URL modifiers to retrieve original, high-resolution source imagery.
+*   **Image-to-Image Pipeline**: Uses the original product as a structural anchor while applying editorial-grade studio lighting and minimalist backgrounds.
+*   **Category Awareness**: Zero hallucinations. The model maintains the exact product geometry while upgrading the aesthetic context.
 
 ### 🧠 Strategic Reasoning Engine
 Go beyond "it looks better." Aura provides:
@@ -38,8 +41,8 @@ Go beyond "it looks better." Aura provides:
 ### 📸 Instagram Export Workflow
 Move from insight to action instantly.
 *   **One-Click Download**: Save your high-fidelity luxury render.
-*   **AI Captions**: Automatically generated, hashtagged captions tailored to your new luxury identity.
-*   **Social Preview**: Visualize exactly how your brand will appear in a premium social feed.
+*   **AI Social Captions**: Automatically generated, ready-to-post Instagram captions with emojis and targeted hashtags.
+*   **Social Preview & Copy**: Interactive preview with "Copy to Clipboard" functionality for immediate posting.
 
 ---
 
@@ -56,9 +59,12 @@ Aura is built for those who value **Visual Excellence** as a **Revenue Multiplie
 
 ## 🛠️ Technical Stack
 
-*   **Frontend**: Next.js 14, Tailwind CSS v3 (Custom Glassmorphism), Lucide Icons.
+*   **Frontend**: Next.js 16 (Turbopack), Tailwind CSS v3 (Custom Glassmorphism), Lucide Icons.
 *   **Backend**: Node.js, TypeScript, Express.
-*   **Intelligence**: Gemini 2.0 Flash (Multimodal Analysis & Generation).
+*   **Intelligence (Vertex AI)**: 
+    *   **Text & Strategy**: `gemini-2.5-flash` (Market analysis & prompt engineering).
+    *   **Visual Generation**: `gemini-2.5-flash-image` (High-fidelity re-photography).
+*   **Infrastructure**: Direct Vertex AI REST integration (Axios) to bypass SDK service restrictions.
 *   **Data Acquisition**: Firecrawl (Automated Web Scraping & Competitive Search).
 *   **Testing**: Jest + ts-jest suite (40+ production-grade test cases).
 

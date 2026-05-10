@@ -88,7 +88,7 @@
 
 **Two: the Competitor Kill Strategy. One sentence. Sharp. Actionable. Gemini tells you exactly which weakness in the #1 competitor you should exploit — and how.**
 
-**And three: the Social Preview. A mock Instagram post. Your product. Luxury treatment. With an AI-crafted tagline. Ready to hand off to a content team or post directly."**
+**And three: the Social Preview. A mock Instagram post. Your product, re-shot with high-fidelity studio lighting. With an AI-crafted caption and tagline. You can even copy the caption with one click — ready to hand off to a content team or post directly.**
 
 ---
 
@@ -102,11 +102,11 @@
 
 **The backend is a modular Express orchestration layer in TypeScript. Three services.**
 
-**The Scraper uses Firecrawl SDK v4 to extract the full markdown representation of an Amazon listing. I added MD5-hash caching — so repeat analyses consume zero API credits. Critical for cost efficiency at scale.**
+**The Scraper uses Firecrawl SDK v4 to extract the full markdown. I added an image-cleaning layer that automatically retrieves high-resolution master photos from Amazon by stripping URL modifiers — providing a perfect anchor for our generation.**
 
-**The Analyzer passes that markdown to Gemini 2.5 Flash in JSON output mode. I engineered the prompt to act as a luxury brand strategist — not just summarize the data, but reason about the revenue-to-aesthetic gap. The JSON schema enforces structured output with no hallucinations.**
+**The Analyzer passes that data to Gemini 2.5 Flash via Vertex AI REST calls. I engineered the prompt to act as a luxury brand strategist — calculating a proprietary review multiplier for accurate revenue forecasting while outputting a strictly typed JSON schema.**
 
-**The Generator uses a custom category extraction function — it reads the product title and maps it to a clean keyword before generating the image URL. This prevents what I call the 'watch problem' — where a generic fallback returns a watch image for a polo shirt listing."**
+**The Generator is the star. It uses Vertex AI's image modality — specifically Gemini 2.5 Flash Image — to perform an 'Identity-Preserving' transformation. It takes the original product photo as a reference and re-renders it in a premium editorial setting. No hallucinations, just high-end brand elevation.**
 
 ---
 
